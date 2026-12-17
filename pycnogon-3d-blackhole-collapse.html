@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PYCNOGON 3D — 11th Civilization &amp; Black Hole Collapse</title>
+  <style>
+    :root {
+      --bg-abyss: #041e2b;
+      --glass-bg: rgba(6, 26, 38, 0.68);
+      --glass-border: rgba(112, 235, 255, 0.26);
+      --accent-cyan: #48f0ff;
+      --accent-amber: #ffaa3b;
+      --accent-bio: #58ff9c;
+      --accent-gold: #ffd447;
+      --accent-violet: #c084fc;
+      --accent-rose: #fb7185;
+      --text-main: #eefaff;
+      --text-dim: #97c4d6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-abyss);
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    #evo-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at center, rgba(88, 255, 156, 0.45) 0%, rgba(192, 132, 252, 0.25) 50%, rgba(0, 0, 0, 0) 100%);
+      transition: opacity 0.18s ease-out;
+    }
+
+    #collapse-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 14;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at center, rgba(0, 0, 0, 0) 24%, rgba(251, 113, 133, 0.16) 62%, rgba(2, 1, 8, 0.88) 100%);
+      transition: opacity 0.35s ease;
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px) saturate(145%);
+      -webkit-backdrop-filter: blur(14px) saturate(145%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 10px 32px rgba(0, 8, 16, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    }
+
+    #hud {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: none;
+    }
+
+    #hud.active {
+      display: block;
+    }
+
+    #top-left {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      padding: 12px 15px;
+      border-radius: 14px;
+      min-width: 260px;
+      pointer-events: auto;
+    }
+
+    .brand-tag {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .zone-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      background: rgba(88, 255, 156, 0.18);
+      border: 1px solid rgba(88, 255, 156, 0.45);
+      color: var(--accent-bio);
+      white-space: nowrap;
+    }
+
+    .zone-pill.singularity {
+      background: rgba(251, 113, 133, 0.22);
+      border-color: rgba(251, 113, 133, 0.65);
+      color: #fda4af;
+    }
+
+    .stat-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .stat-line strong {
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls-row {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(112, 235, 255, 0.15);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .mini-btn {
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(112, 235, 255, 0.3);
+      background: rgba(12, 42, 58, 0.72);
+      color: var(--text-main);
+      transition: all 0.14s ease;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--accent-cyan);
+      background: rgba(24, 72, 96, 0.85);
+    }
+
+    .mini-btn.active {
+      border-color: var(--accent-bio);
+      background: rgba(88, 255, 156, 0.24);
+      color: var(--accent-bio);
+    }
+
+    .mini-btn.collapse-btn {
+      border-color: rgba(251, 113, 133, 0.5);
+      background: rgba(190, 24, 93, 0.22);
+      color: #fecdd3;
+    }
+
+    .controls-mini {
+      margin-top: 8px;
+      font-size: 10.5px;
+      line-height: 1.45;
+      color: var(--text-dim);
+    }
+
+    .controls-mini kbd {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 4px;
+      padding: 1px 4px;
+      font-size: 9.5px;
+      color: var(--text-main);
+    }
+
+    #top-right-stack {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    #speed-box {
+      padding: 8px 12px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #speed-box span {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-right: 4px;
+    }
+
+    .speed-btn {
+      cursor: pointer;
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 212, 71, 0.3);
+      background: rgba(10, 32, 46, 0.75);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      transition: all 0.14s ease;
+    }
+
+    .speed-btn.active {
+      background: linear-gradient(135deg, #ffd447 0%, #ff9838 100%);
+      color: #061822;
+      border-color: #ffe885;
+      box-shadow: 0 0 14px rgba(255, 212, 71, 0.45);
+    }
+
+    #invasion-box {
+      width: 278px;
+      max-height: 55vh;
+      overflow-y: auto;
+      padding: 12px 14px;
+      border-radius: 14px;
+    }
+
+    #invasion-box h3 {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-amber);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .mile-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.6px;
+      padding: 3px 6px;
+      border-radius: 6px;
+      margin-bottom: 2px;
+      color: var(--text-dim);
+    }
+
+    .mile-row.reached {
+      color: var(--accent-bio);
+      font-weight: 700;
+      background: rgba(88, 255, 156, 0.1);
+    }
+
+    .mile-row.current {
+      color: #ffffff;
+      font-weight: 800;
+      background: rgba(255, 170, 59, 0.24);
+      border: 1px solid rgba(255, 170, 59, 0.5);
+    }
+
+    .mile-row.blackhole.reached,
+    .mile-row.blackhole.current {
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.22);
+      border: 1px solid rgba(251, 113, 133, 0.55);
+    }
+
+    #status-toast {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 9px 22px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--accent-gold);
+      opacity: 0;
+      transition: opacity 0.22s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    #status-toast.visible {
+      opacity: 1;
+    }
+
+    #bottom-gauges {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(540px, calc(100vw - 340px));
+      min-width: 290px;
+      padding: 13px 18px;
+      border-radius: 16px;
+    }
+
+    .gauge-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      margin-bottom: 6px;
+    }
+
+    .gauge-title {
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      font-size: 11px;
+      color: var(--accent-gold);
+    }
+
+    .gauge-meta {
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+      font-size: 11.5px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      margin-bottom: 9px;
+    }
+
+    .bar-fill-xp {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38f8ff 0%, #58ff9c 55%, #ffd447 100%);
+      box-shadow: 0 0 14px rgba(88, 255, 156, 0.6);
+      transition: width 0.1s ease-out;
+    }
+
+    .sub-bars {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .mini-bar-wrap .mini-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+      margin-bottom: 3px;
+    }
+
+    .mini-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .mini-fill-prob {
+      height: 100%;
+      width: 30%;
+      background: linear-gradient(90deg, #ff9e2c, #ffd447);
+      transition: width 0.1s ease-out;
+    }
+
+    .mini-fill-hp {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #c084fc, #fb7185);
+      transition: width 0.12s ease-out;
+    }
+
+    #collapse-banner {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(15, 5, 28, 0.42) 0%, rgba(2, 1, 6, 0.86) 100%);
+      backdrop-filter: blur(5px);
+    }
+
+    #collapse-banner.active {
+      display: flex;
+    }
+
+    #collapse-card {
+      width: min(490px, 92vw);
+      padding: 28px 26px;
+      border-radius: 22px;
+      text-align: center;
+      border-color: rgba(251, 113, 133, 0.45);
+    }
+
+    #collapse-card h2 {
+      font-size: 24px;
+      letter-spacing: 0.12em;
+      font-weight: 900;
+      color: #fda4af;
+      text-shadow: 0 0 24px rgba(244, 63, 94, 0.55);
+    }
+
+    #collapse-card p {
+      margin-top: 10px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text-dim);
+    }
+
+    .collapse-actions {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .action-primary {
+      cursor: pointer;
+      padding: 11px 18px;
+      border-radius: 11px;
+      border: none;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #051620;
+      background: linear-gradient(135deg, #58ff9c 0%, #48f0ff 50%, #c084fc 100%);
+    }
+
+    .action-secondary {
+      cursor: pointer;
+      padding: 11px 16px;
+      border-radius: 11px;
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      background: rgba(24, 12, 34, 0.82);
+      color: #fecdd3;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    #start-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 35%, rgba(10, 56, 76, 0.62) 0%, rgba(3, 18, 27, 0.92) 100%);
+      backdrop-filter: blur(8px);
+    }
+
+    #start-card {
+      width: min(510px, 92vw);
+      padding: 30px 26px;
+      border-radius: 22px;
+      text-align: center;
+    }
+
+    #start-card h1 {
+      font-size: 29px;
+      letter-spacing: 0.11em;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 0 24px rgba(72, 240, 255, 0.45);
+    }
+
+    #start-card .subtitle {
+      margin-top: 6px;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+    }
+
+    #start-card p.desc {
+      margin-top: 12px;
+      font-size: 12.3px;
+      line-height: 1.52;
+      color: var(--text-dim);
+    }
+
+    .input-group {
+      margin-top: 16px;
+      text-align: left;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-dim);
+      margin-bottom: 5px;
+    }
+
+    #player-name-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(112, 235, 255, 0.3);
+      background: rgba(3, 19, 28, 0.78);
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    #dive-btn {
+      margin-top: 18px;
+      width: 100%;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #031924;
+      background: linear-gradient(135deg, #48f0ff 0%, #58ff9c 50%, #fb7185 100%);
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(72, 240, 255, 0.35);
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="collapse-vignette"></div>
+  <div id="evo-flash"></div>
+
+  <div id="start-screen">
+    <div id="start-card" class="glass">
+      <h1>PYCNOGON 3D</h1>
+      <div class="subtitle">Multi-Proboscis XP • 11th Civilization → Black Hole Collapse</div>
+      <p class="desc">
+        Latch multiple 3D proboscises onto diverse prey simultaneously, trigger evolution explosions, invade <strong>Countries</strong>, <strong>Continents</strong>, <strong>Earth</strong>, <strong>Galaxies</strong>, <strong>Multigalaxies</strong>, and the <strong>11th Civilization</strong> — culminating in a dramatic <strong>Black Hole Collapse</strong>.
+      </p>
+      <div class="input-group">
+        <label for="player-name-input">Specimen Designation</label>
+        <input id="player-name-input" type="text" maxlength="18" value="Pycnogon-XI" />
+      </div>
+      <button id="dive-btn" type="button">LAUNCH COSMIC INVASION</button>
+    </div>
+  </div>
+
+  <div id="hud">
+    <div id="top-left" class="glass">
+      <div class="brand-tag">
+        <span>PYCNOGON 3D</span>
+        <span id="hud-zone-badge" class="zone-pill">ABYSSAL TRENCH</span>
+      </div>
+      <div class="stat-line"><span>Level</span><strong id="hud-level">Lv. 1</strong></div>
+      <div class="stat-line"><span>Invasion Distance</span><strong id="hud-dist">0 m</strong></div>
+      <div class="stat-line"><span>Active Proboscises</span><strong id="hud-probs">2 Tubes</strong></div>
+      <div class="stat-line"><span>Legs &amp; Span</span><strong id="hud-legs-span">8 Legs • 3.2 m</strong></div>
+      <div class="stat-line"><span>Civilization Tier</span><strong id="hud-civ">Pre-Civ (0)</strong></div>
+      <div class="controls-row">
+        <button id="btn-auto-toggle" class="mini-btn active" type="button">AUTO: ON [T]</button>
+        <button id="btn-trigger-evo" class="mini-btn" type="button">EVOLVE [E]</button>
+        <button id="btn-collapse-now" class="mini-btn collapse-btn" type="button">BLACK HOLE [B]</button>
+      </div>
+      <div class="controls-mini">
+        <kbd>WASD</kbd> Move &nbsp; <kbd>Mouse</kbd> Orbit &nbsp; <kbd>Hold LMB</kbd> Siphon<br />
+        <kbd>Space</kbd> Surge &nbsp; <kbd>1/3/5/0</kbd> Speed
+      </div>
+    </div>
+
+    <div id="top-right-stack">
+      <div id="speed-box" class="glass">
+        <span>SPEED</span>
+        <button class="speed-btn active" data-speed="1" type="button">1x</button>
+        <button class="speed-btn" data-speed="3" type="button">3x</button>
+        <button class="speed-btn" data-speed="5" type="button">5x</button>
+        <button class="speed-btn" data-speed="10" type="button">10x</button>
+      </div>
+
+      <div id="invasion-box" class="glass">
+        <h3><span>Invasion Frontier</span><span id="hud-total-xp">0 XP</span></h3>
+        <div id="mile-abyss" class="mile-row current"><span>0m — Abyssal Trench</span><span>SEA</span></div>
+        <div id="mile-beach" class="mile-row"><span>500m — Beach Invasion</span><span>SHORE</span></div>
+        <div id="mile-city" class="mile-row"><span>1,500m — City Invasion</span><span>METRO</span></div>
+        <div id="mile-sky" class="mile-row"><span>2,800m — Skyscrapers</span><span>TOWERS</span></div>
+        <div id="mile-country" class="mile-row"><span>5,000m — Country Invasion</span><span>NATION</span></div>
+        <div id="mile-continent" class="mile-row"><span>10,000m — Continents</span><span>CONTINENT</span></div>
+        <div id="mile-earth" class="mile-row"><span>25,000m — Planet Earth</span><span>EARTH</span></div>
+        <div id="mile-galaxy" class="mile-row"><span>75,000m — Galaxy</span><span>GALAXY</span></div>
+        <div id="mile-multigalaxy" class="mile-row"><span>250,000m — Multigalaxy</span><span>CLUSTER</span></div>
+        <div id="mile-civ9" class="mile-row"><span>600k m — 9th Civ (Spacetime)</span><span>CIV-IX</span></div>
+        <div id="mile-civ10" class="mile-row"><span>1.5M m — 10th Civ (Dimension)</span><span>CIV-X</span></div>
+        <div id="mile-civ11" class="mile-row"><span>5M m — 11th Civ (Omega)</span><span>CIV-XI</span></div>
+        <div id="mile-blackhole" class="mile-row blackhole"><span>8M m — Black Hole Collapse</span><span>SINGULARITY</span></div>
+      </div>
+    </div>
+
+    <div id="status-toast" class="glass"></div>
+
+    <div id="bottom-gauges" class="glass">
+      <div class="gauge-header">
+        <span class="gauge-title">Evolution XP &amp; Singularity Gravity</span>
+        <span class="gauge-meta"><strong id="hud-xp-text">0 / 60 XP</strong> &nbsp;|&nbsp; Eaten: <strong id="hud-eaten">0</strong></span>
+      </div>
+      <div class="bar-track">
+        <div id="xp-bar" class="bar-fill-xp"></div>
+      </div>
+      <div class="sub-bars">
+        <div class="mini-bar-wrap">
+          <div class="mini-label"><span>Multi-Proboscis Latch</span><span id="hud-prob-load">0%</span></div>
+          <div class="mini-track"><div id="prob-bar" class="mini-fill-prob"></div></div>
+        </div>
+        <div class="mini-bar-wrap">
+          <div class="mini-label"><span>Collapse Progress</span><span id="hud-collapse-pct">0%</span></div>
+          <div class="mini-track"><div id="hp-bar" class="mini-fill-hp"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="collapse-banner">
+    <div id="collapse-card" class="glass">
+      <h2>BLACK HOLE COLLAPSE</h2>
+      <p id="collapse-summary">
+        The 11th Civilization's cosmic megastructures and surrounding spacetime have folded into a relativistic singularity.
+      </p>
+      <div class="collapse-actions">
+        <button id="btn-rebirth-run" class="action-primary" type="button">NEW INVASION RUN</button>
+        <button id="btn-stay-singularity" class="action-secondary" type="button">OBSERVE SINGULARITY</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // =========================================================================
+    // 1. PROCEDURAL PBR TEXTURES & INVASION STAGES UP TO BLACK HOLE COLLAPSE
+    // =========================================================================
+    function createProceduralPBRTextures() {
+      const diffCanvas = document.createElement('canvas');
+      diffCanvas.width = 256;
+      diffCanvas.height = 256;
+      const dCtx = diffCanvas.getContext('2d');
+
+      const roughCanvas = document.createElement('canvas');
+      roughCanvas.width = 256;
+      roughCanvas.height = 256;
+      const rCtx = roughCanvas.getContext('2d');
+
+      const dImg = dCtx.createImageData(256, 256);
+      const rImg = rCtx.createImageData(256, 256);
+
+      for (let y = 0; y < 256; y++) {
+        for (let x = 0; x < 256; x++) {
+          const idx = (y * 256 + x) * 4;
+          const n1 = Math.sin(x * 0.09) * Math.cos(y * 0.09);
+          const n2 = Math.sin((x + y) * 0.21) * 0.5;
+          const ridge = Math.abs(n1 + n2);
+          const shade = Math.floor(195 + Math.min(60, ridge * 48));
+
+          dImg.data[idx] = shade;
+          dImg.data[idx + 1] = shade;
+          dImg.data[idx + 2] = Math.min(255, shade + 10);
+          dImg.data[idx + 3] = 255;
+
+          const rough = Math.floor(110 + (1 - Math.min(1, ridge)) * 115);
+          rImg.data[idx] = rough;
+          rImg.data[idx + 1] = rough;
+          rImg.data[idx + 2] = rough;
+          rImg.data[idx + 3] = 255;
+        }
+      }
+      dCtx.putImageData(dImg, 0, 0);
+      rCtx.putImageData(rImg, 0, 0);
+
+      const map = new THREE.CanvasTexture(diffCanvas);
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(16, 16);
+      map.colorSpace = THREE.SRGBColorSpace;
+
+      const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+      roughnessMap.wrapS = roughnessMap.wrapT = THREE.RepeatWrapping;
+      roughnessMap.repeat.set(16, 16);
+
+      return { map, roughnessMap };
+    }
+
+    const pbrTex = createProceduralPBRTextures();
+
+    const INVASION_STAGES = [
+      { id: 'abyss', label: 'ABYSSAL TRENCH', minDist: 0, civ: 'Pre-Civ (0)', fog: 0x041e2b, bg: 0x041e2b, hemi: 0x52dcff, dir: 0x9ef6ff, terrain: 0x164254 },
+      { id: 'beach', label: 'BEACH INVASION', minDist: 500, civ: 'Coastal Civ (1)', fog: 0x2b6e82, bg: 0x2b6e82, hemi: 0xfff1c9, dir: 0xffe599, terrain: 0xdcb97a },
+      { id: 'city', label: 'CITY INVASION', minDist: 1500, civ: 'Urban Civ (2)', fog: 0x1b2436, bg: 0x1b2436, hemi: 0xcce4ff, dir: 0xfff0d4, terrain: 0x28303d },
+      { id: 'skyscraper', label: 'SKYSCRAPER CITADEL', minDist: 2800, civ: 'Sky-Tower Civ (3)', fog: 0x121b2e, bg: 0x121b2e, hemi: 0x88c8ff, dir: 0xb8e4ff, terrain: 0x1c2536 },
+      { id: 'country', label: 'COUNTRY INVASION', minDist: 5000, civ: 'National Civ (4)', fog: 0x1a3028, bg: 0x1a3028, hemi: 0xb7f7d8, dir: 0xfff3b0, terrain: 0x2d5a43 },
+      { id: 'continent', label: 'CONTINENTS INVASION', minDist: 10000, civ: 'Continental Civ (5)', fog: 0x2a241b, bg: 0x2a241b, hemi: 0xffdfb0, dir: 0xffe8c2, terrain: 0x7a5c38 },
+      { id: 'earth', label: 'PLANET EARTH INVASION', minDist: 25000, civ: 'Planetary Civ (6)', fog: 0x071a33, bg: 0x071a33, hemi: 0x60a5fa, dir: 0x93c5fd, terrain: 0x1d4ed8 },
+      { id: 'galaxy', label: 'GALAXY INVASION', minDist: 75000, civ: 'Galactic Civ (7)', fog: 0x140b29, bg: 0x140b29, hemi: 0xc084fc, dir: 0xf472b6, terrain: 0x3b1d6e },
+      { id: 'multigalaxy', label: 'MULTIGALAXY INVASION', minDist: 250000, civ: 'Multigalactic Civ (8)', fog: 0x090d1f, bg: 0x090d1f, hemi: 0x38bdf8, dir: 0xfde047, terrain: 0x1e293b },
+      { id: 'civ9', label: '9TH CIV — SPACETIME', minDist: 600000, civ: '9th Civilization', fog: 0x1f0a24, bg: 0x1f0a24, hemi: 0xf472b6, dir: 0x67e8f9, terrain: 0x4c1d95 },
+      { id: 'civ10', label: '10TH CIV — DIMENSION', minDist: 1500000, civ: '10th Civilization', fog: 0x0b2229, bg: 0x0b2229, hemi: 0x34d399, dir: 0xfbbf24, terrain: 0x115e59 },
+      { id: 'civ11', label: '11TH CIV — OMEGA APEX', minDist: 5000000, civ: '11th Civilization', fog: 0x1c0d1c, bg: 0x1c0d1c, hemi: 0xfde047, dir: 0xf43f5e, terrain: 0x6b21a8 },
+      { id: 'blackhole', label: 'BLACK HOLE SINGULARITY', minDist: 8000000, civ: 'Singularity Collapse', fog: 0x04020a, bg: 0x04020a, hemi: 0xfb7185, dir: 0xffaa3b, terrain: 0x1a0b2e }
+    ];
+
+    const BLACKHOLE_THRESHOLD = 8000000;
+
+    function getStageForDistance(dist, collapsed = false) {
+      if (collapsed) return INVASION_STAGES[INVASION_STAGES.length - 1];
+      let current = INVASION_STAGES[0];
+      for (const s of INVASION_STAGES) {
+        if (dist >= s.minDist) current = s;
+      }
+      return current;
+    }
+
+    function hash2(x, y) {
+      const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+      return n - Math.floor(n);
+    }
+
+    function smoothNoise2D(x, y) {
+      const ix = Math.floor(x), iy = Math.floor(y);
+      const fx = x - ix, fy = y - iy;
+      const ux = fx * fx * (3 - 2 * fx);
+      const uy = fy * fy * (3 - 2 * fy);
+      const a = hash2(ix, iy), b = hash2(ix + 1, iy);
+      const c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1);
+      return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+    }
+
+    function fbm2D(x, y, octaves = 4) {
+      let val = 0, amp = 0.5, freq = 1, norm = 0;
+      for (let i = 0; i < octaves; i++) {
+        val += amp * smoothNoise2D(x * freq, y * freq);
+        norm += amp;
+        amp *= 0.5;
+        freq *= 2.02;
+      }
+      return val / norm;
+    }
+
+    const WORLD_SIZE = 340;
+    const TERRAIN_SEGMENTS = 148;
+
+    function getTerrainHeight(x, z, stageId = 'abyss') {
+      const base = fbm2D(x * 0.015 + 11.3, z * 0.015 - 5.7, 4);
+      const ripple = Math.sin(x * 0.35 + z * 0.22) * 0.14;
+      if (stageId === 'city' || stageId === 'skyscraper') return (base - 0.5) * 2.2 + ripple * 0.2;
+      if (stageId === 'blackhole') {
+        const r = Math.hypot(x, z);
+        return -14 / (1 + r * 0.045) + Math.sin(r * 0.22) * 0.6;
+      }
+      if (stageId === 'galaxy' || stageId === 'multigalaxy' || stageId.startsWith('civ')) {
+        return (base - 0.5) * 14.0 + Math.cos(x * 0.05) * 2.5;
+      }
+      return (base - 0.45) * 8.5 + ripple;
+    }
+
+    // =========================================================================
+    // 2. WEB AUDIO SYNTHESIZER (SIPHON, EVOLUTION BURST & BLACK HOLE IMPLOSION)
+    // =========================================================================
+    class InvasionAudio {
+      constructor() {
+        this.ctx = null;
+        this.ready = false;
+      }
+      init() {
+        if (this.ready) {
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+          return;
+        }
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+          this.ready = true;
+        } catch (_) {}
+      }
+      playSiphonPop(pitchMult = 1) {
+        if (!this.ready || !this.ctx || this.ctx.state !== 'running') return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(175 * pitchMult, now);
+          osc.frequency.exponentialRampToValueAtTime(460 * pitchMult, now + 0.08);
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.055, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(now); osc.stop(now + 0.095);
+        } catch (_) {}
+      }
+      playEvolutionExplosion() {
+        if (!this.ready || !this.ctx || this.ctx.state !== 'running') return;
+        try {
+          const now = this.ctx.currentTime;
+          const freqs = [73.42, 110.0, 146.83, 220.0, 293.66, 440.0];
+          freqs.forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            osc.type = i === 0 ? 'sawtooth' : 'triangle';
+            osc.frequency.setValueAtTime(f * 0.75, now + i * 0.045);
+            osc.frequency.exponentialRampToValueAtTime(f * 1.5, now + i * 0.045 + 0.35);
+            const g = this.ctx.createGain();
+            g.gain.setValueAtTime(0.001, now + i * 0.045);
+            g.gain.linearRampToValueAtTime(0.14 / (1 + i * 0.25), now + i * 0.045 + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.0008, now + i * 0.045 + 0.65);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(now + i * 0.045); osc.stop(now + i * 0.045 + 0.68);
+          });
+        } catch (_) {}
+      }
+      playBlackHoleCollapse() {
+        if (!this.ready || !this.ctx || this.ctx.state !== 'running') return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.exponentialRampToValueAtTime(34, now + 1.45);
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.22, now + 0.12);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + 1.55);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(now); osc.stop(now + 1.6);
+        } catch (_) {}
+      }
+    }
+    const audio = new InvasionAudio();
+
+    // =========================================================================
+    // 3. THREE.JS SCENE, ENHANCED PBR GRAPHICS, STARFIELD & BLACK HOLE RIG
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.22;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const fog = new THREE.FogExp2(0x041e2b, 0.0082);
+    scene.fog = fog;
+    scene.background = new THREE.Color(0x041e2b);
+
+    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.2, 460);
+    camera.position.set(0, 11, 19);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.minDistance = 4;
+    controls.maxDistance = 68;
+    controls.enablePan = false;
+
+    const hemiLight = new THREE.HemisphereLight(0x52dcff, 0x07202c, 1.55);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0x9ef6ff, 2.2);
+    dirLight.position.set(35, 70, 28);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(1024, 1024);
+    scene.add(dirLight);
+    scene.add(dirLight.target);
+
+    const rimLight = new THREE.PointLight(0xc084fc, 5.5, 42, 1.5);
+    scene.add(rimLight);
+
+    const heroGlow = new THREE.PointLight(0x58ff9c, 8.0, 32, 1.4);
+    scene.add(heroGlow);
+
+    // 3D Starfield / Cosmic Dust Points
+    const STAR_COUNT = 900;
+    const starPositions = new Float32Array(STAR_COUNT * 3);
+    for (let i = 0; i < STAR_COUNT; i++) {
+      starPositions[i * 3] = (Math.random() - 0.5) * 260;
+      starPositions[i * 3 + 1] = 2 + Math.random() * 110;
+      starPositions[i * 3 + 2] = (Math.random() - 0.5) * 260;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    const starMat = new THREE.PointsMaterial({ color: 0xd8f3ff, size: 0.65, transparent: true, opacity: 0.75 });
+    const starField = new THREE.Points(starGeo, starMat);
+    scene.add(starField);
+
+    // Terrain with procedural PBR map & vertex colors
+    const terrainGeo = new THREE.PlaneGeometry(WORLD_SIZE, WORLD_SIZE, TERRAIN_SEGMENTS, TERRAIN_SEGMENTS);
+    terrainGeo.rotateX(-Math.PI / 2);
+    const terrainMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: pbrTex.map,
+      roughnessMap: pbrTex.roughnessMap,
+      roughness: 0.78,
+      metalness: 0.18,
+      vertexColors: true
+    });
+    const tPos = terrainGeo.attributes.position;
+    const tColors = new Float32Array(tPos.count * 3);
+    terrainGeo.setAttribute('color', new THREE.BufferAttribute(tColors, 3));
+    const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
+    terrainMesh.receiveShadow = true;
+    scene.add(terrainMesh);
+
+    const envGroup = new THREE.Group();
+    scene.add(envGroup);
+
+    // Black Hole Singularity Group (Event Horizon + Accretion Disk + Photon Ring)
+    const blackHoleGroup = new THREE.Group();
+    blackHoleGroup.visible = false;
+    scene.add(blackHoleGroup);
+
+    const horizonGeo = new THREE.SphereGeometry(4.2, 48, 48);
+    const horizonMat = new THREE.MeshBasicMaterial({ color: 0x010104 });
+    const horizonMesh = new THREE.Mesh(horizonGeo, horizonMat);
+    blackHoleGroup.add(horizonMesh);
+
+    const photonRingGeo = new THREE.TorusGeometry(4.65, 0.14, 16, 80);
+    const photonRingMat = new THREE.MeshBasicMaterial({
+      color: 0xffaa3b,
+      transparent: true,
+      opacity: 0.92,
+      blending: THREE.AdditiveBlending
+    });
+    const photonRing = new THREE.Mesh(photonRingGeo, photonRingMat);
+    blackHoleGroup.add(photonRing);
+
+    const diskUniforms = {
+      uTime: { value: 0 },
+      uCollapse: { value: 0 }
+    };
+    const accretionDiskGeo = new THREE.RingGeometry(4.8, 17.5, 96, 8);
+    accretionDiskGeo.rotateX(-Math.PI / 2);
+    const accretionDiskMat = new THREE.ShaderMaterial({
+      uniforms: diskUniforms,
+      transparent: true,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      vertexShader: `
+        varying vec3 vPos;
+        void main() {
+          vPos = position;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform float uCollapse;
+        varying vec3 vPos;
+        void main() {
+          float r = length(vPos.xz);
+          float angle = atan(vPos.z, vPos.x);
+          float spiral = sin(angle * 4.0 - r * 0.85 + uTime * 5.5) * 0.5 + 0.5;
+          float band = sin(r * 1.9 - uTime * 3.0) * 0.5 + 0.5;
+          float falloff = smoothstep(17.5, 5.0, r) * smoothstep(4.6, 5.6, r);
+          vec3 hotInner = vec3(1.0, 0.82, 0.35);
+          vec3 violetOuter = vec3(0.78, 0.32, 1.0);
+          vec3 roseCore = vec3(1.0, 0.25, 0.55);
+          vec3 col = mix(violetOuter, hotInner, spiral * 0.65 + band * 0.35);
+          col = mix(col, roseCore, uCollapse * 0.45);
+          float alpha = falloff * (0.48 + 0.45 * spiral) * (0.55 + 0.45 * uCollapse);
+          gl_FragColor = vec4(col * 1.45, alpha);
+        }
+      `
+    });
+    const accretionDisk = new THREE.Mesh(accretionDiskGeo, accretionDiskMat);
+    blackHoleGroup.add(accretionDisk);
+
+    let currentStageId = 'abyss';
+
+    function rebuildStageEnvironment(stage, centerX, centerZ) {
+      while (envGroup.children.length > 0) envGroup.remove(envGroup.children[0]);
+
+      fog.color.setHex(stage.fog);
+      scene.background.setHex(stage.bg);
+      hemiLight.color.setHex(stage.hemi);
+      dirLight.color.setHex(stage.dir);
+
+      const pAttr = terrainGeo.attributes.position;
+      const cAttr = terrainGeo.attributes.color;
+      const baseCol = new THREE.Color(stage.terrain);
+      const hiCol = baseCol.clone().offsetHSL(0.05, 0.18, 0.18);
+      const tmpCol = new THREE.Color();
+
+      for (let i = 0; i < pAttr.count; i++) {
+        const vx = pAttr.getX(i) + centerX;
+        const vz = pAttr.getZ(i) + centerZ;
+        const vy = getTerrainHeight(vx, vz, stage.id);
+        pAttr.setY(i, vy);
+        const f = Math.max(0, Math.min(1, (vy + 8) / 14));
+        tmpCol.copy(baseCol).lerp(hiCol, f);
+        cAttr.setXYZ(i, tmpCol.r, tmpCol.g, tmpCol.b);
+      }
+      pAttr.needsUpdate = true;
+      cAttr.needsUpdate = true;
+      terrainGeo.computeVertexNormals();
+
+      const propMat = new THREE.MeshStandardMaterial({
+        color: stage.hemi,
+        map: pbrTex.map,
+        roughnessMap: pbrTex.roughnessMap,
+        emissive: stage.dir,
+        emissiveIntensity: stage.id === 'galaxy' || stage.id === 'multigalaxy' || stage.id.startsWith('civ') || stage.id === 'blackhole' ? 0.42 : 0.12,
+        roughness: 0.35,
+        metalness: 0.42
+      });
+
+      const isCosmic = ['earth', 'galaxy', 'multigalaxy', 'civ9', 'civ10', 'civ11', 'blackhole'].includes(stage.id);
+      for (let i = 0; i < 52; i++) {
+        const ang = (i / 52) * Math.PI * 2 + i * 0.17;
+        const rad = 16 + (i % 6) * 15;
+        const wx = centerX + Math.cos(ang) * rad;
+        const wz = centerZ + Math.sin(ang) * rad;
+        const wy = getTerrainHeight(wx, wz, stage.id);
+
+        let mesh;
+        if (isCosmic) {
+          mesh = new THREE.Mesh(new THREE.OctahedronGeometry(1.6 + (i % 4) * 0.85, 1), propMat);
+          mesh.position.set(wx, wy + 4 + (i % 5) * 2.4, wz);
+        } else if (stage.id === 'city' || stage.id === 'skyscraper' || stage.id === 'country') {
+          const h = stage.id === 'skyscraper' ? 16 + (i % 6) * 6 : 6 + (i % 5) * 3.5;
+          mesh = new THREE.Mesh(new THREE.BoxGeometry(4.2, h, 4.2), propMat);
+          mesh.position.set(wx, wy + h * 0.5, wz);
+        } else {
+          mesh = new THREE.Mesh(new THREE.ConeGeometry(1.3, 4.2, 8), propMat);
+          mesh.position.set(wx, wy + 1.8, wz);
+        }
+        envGroup.add(mesh);
+      }
+    }
+
+    // Evolution shockwave & burst particles
+    const shockwaveGeo = new THREE.RingGeometry(0.75, 1.32, 48);
+    shockwaveGeo.rotateX(-Math.PI / 2);
+    const shockwaveMat = new THREE.MeshBasicMaterial({
+      color: 0x58ff9c,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.0,
+      depthWrite: false
+    });
+    const shockwaveMesh = new THREE.Mesh(shockwaveGeo, shockwaveMat);
+    scene.add(shockwaveMesh);
+
+    let shockwaveLife = 0;
+    const shockwaveMaxLife = 0.9;
+    let cameraShake = 0;
+
+    const BURST_COUNT = 200;
+    const burstGeo = new THREE.OctahedronGeometry(0.3, 0);
+    const burstMat = new THREE.MeshBasicMaterial({ color: 0xffd447 });
+    const burstInst = new THREE.InstancedMesh(burstGeo, burstMat, BURST_COUNT);
+    burstInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    burstInst.frustumCulled = false;
+    scene.add(burstInst);
+
+    const bursts = [];
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < BURST_COUNT; i++) {
+      bursts.push({ active: false, pos: new THREE.Vector3(0, -500, 0), vel: new THREE.Vector3(), age: 0, maxAge: 0.9, scale: 1 });
+      dummy.position.set(0, -500, 0);
+      dummy.scale.setScalar(0.0001);
+      dummy.updateMatrix();
+      burstInst.setMatrixAt(i, dummy.matrix);
+    }
+
+    function triggerEvolutionExplosion(originPos, scaleMult = 1, customColor = 0x58ff9c) {
+      shockwaveMat.color.setHex(customColor);
+      shockwaveMesh.position.set(originPos.x, originPos.y + 0.25, originPos.z);
+      shockwaveMesh.scale.setScalar(0.5);
+      shockwaveMat.opacity = 0.96;
+      shockwaveLife = shockwaveMaxLife;
+      cameraShake = Math.min(2.1, 0.85 * Math.sqrt(scaleMult));
+
+      const flash = document.getElementById('evo-flash');
+      if (flash) {
+        flash.style.opacity = '0.9';
+        setTimeout(() => { flash.style.opacity = '0'; }, 190);
+      }
+
+      let spawned = 0;
+      for (let i = 0; i < BURST_COUNT && spawned < 76; i++) {
+        const b = bursts[i];
+        if (!b.active) {
+          b.active = true;
+          b.pos.copy(originPos);
+          const ang = (spawned / 76) * Math.PI * 2 + Math.random() * 0.25;
+          const spd = (5.5 + Math.random() * 9.8) * Math.min(2.4, scaleMult);
+          b.vel.set(Math.cos(ang) * spd, 4.2 + Math.random() * 8.2, Math.sin(ang) * spd);
+          b.age = 0;
+          b.maxAge = 0.72 + Math.random() * 0.45;
+          b.scale = (0.85 + Math.random() * 1.15) * Math.min(2.2, scaleMult);
+          spawned++;
+        }
+      }
+      audio.playEvolutionExplosion();
+    }
+
+    // =========================================================================
+    // 4. MULTI-PROBOSCIS 3D SEA SPIDER MODEL & SYMMETRIC LEGS
+    // =========================================================================
+    function createMultiProboscisSpider(legCount = 8, proboscisCount = 2) {
+      const root = new THREE.Group();
+      const organUniforms = {
+        uTime: { value: 0 },
+        uPulse: { value: 0.4 },
+        uFluidColor: { value: new THREE.Color(0x38f8ff) },
+        uHotColor: { value: new THREE.Color(0x58ff9c) }
+      };
+
+      const exoMat = new THREE.MeshPhysicalMaterial({
+        color: 0x18889e,
+        map: pbrTex.map,
+        roughnessMap: pbrTex.roughnessMap,
+        roughness: 0.24,
+        metalness: 0.28,
+        clearcoat: 0.85,
+        clearcoatRoughness: 0.15
+      });
+
+      const organMat = new THREE.ShaderMaterial({
+        uniforms: organUniforms,
+        transparent: true,
+        vertexShader: `
+          varying vec2 vUv;
+          void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+        `,
+        fragmentShader: `
+          uniform float uTime; uniform float uPulse; uniform vec3 uFluidColor; uniform vec3 uHotColor;
+          varying vec2 vUv;
+          void main() {
+            float wave = 0.5 + 0.5 * sin(vUv.y * 16.0 - uTime * (7.0 + uPulse * 10.0));
+            vec3 col = mix(uFluidColor, uHotColor, wave * 0.65 + uPulse * 0.35);
+            gl_FragColor = vec4(col * (1.18 + uPulse * 0.65), 0.96);
+          }
+        `
+      });
+
+      const bodyGroup = new THREE.Group();
+      root.add(bodyGroup);
+
+      for (let i = 0; i < 4; i++) {
+        const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.44, 14), exoMat);
+        seg.rotation.x = Math.PI / 2;
+        seg.position.z = -0.35 + i * 0.36;
+        seg.castShadow = true;
+        bodyGroup.add(seg);
+
+        const gut = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.42, 12), organMat);
+        gut.rotation.x = Math.PI / 2;
+        gut.position.z = -0.35 + i * 0.36;
+        bodyGroup.add(gut);
+      }
+
+      const proboscisGroup = new THREE.Group();
+      proboscisGroup.position.set(0, 0.0, 0.62);
+      bodyGroup.add(proboscisGroup);
+
+      const proboscises = [];
+      function rebuildProboscises(count) {
+        while (proboscisGroup.children.length > 0) proboscisGroup.remove(proboscisGroup.children[0]);
+        proboscises.length = 0;
+
+        for (let i = 0; i < count; i++) {
+          const frac = count === 1 ? 0 : (i / (count - 1)) * 2 - 1;
+          const pivot = new THREE.Group();
+          pivot.position.set(frac * (0.28 + count * 0.03), -0.04 * Math.abs(frac), 0);
+          pivot.rotation.y = frac * 0.45;
+          pivot.rotation.x = 0.22;
+
+          const shaftGeo = new THREE.CylinderGeometry(0.075, 0.125, 0.95, 10);
+          shaftGeo.rotateX(Math.PI / 2);
+          shaftGeo.translate(0, 0, 0.475);
+          pivot.add(new THREE.Mesh(shaftGeo, exoMat));
+
+          const coreGeo = new THREE.CylinderGeometry(0.045, 0.06, 0.92, 8);
+          coreGeo.rotateX(Math.PI / 2);
+          coreGeo.translate(0, 0, 0.46);
+          pivot.add(new THREE.Mesh(coreGeo, organMat));
+
+          const beamGeo = new THREE.CylinderGeometry(0.05, 0.05, 1.0, 8, 1, true);
+          beamGeo.rotateX(Math.PI / 2);
+          beamGeo.translate(0, 0, 0.5);
+          const beamMat = new THREE.MeshBasicMaterial({
+            color: 0x58ff9c,
+            transparent: true,
+            opacity: 0.0,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          });
+          const beam = new THREE.Mesh(beamGeo, beamMat);
+          beam.visible = false;
+          pivot.add(beam);
+
+          proboscisGroup.add(pivot);
+          proboscises.push({ pivot, beam, beamMat });
+        }
+      }
+      rebuildProboscises(proboscisCount);
+
+      const legsContainer = new THREE.Group();
+      bodyGroup.add(legsContainer);
+      const legs = [];
+
+      function buildLegs(numLegs) {
+        while (legsContainer.children.length > 0) legsContainer.remove(legsContainer.children[0]);
+        legs.length = 0;
+        const pairs = Math.max(4, Math.floor(numLegs / 2));
+
+        for (let p = 0; p < pairs; p++) {
+          const zFrac = pairs === 1 ? 0 : (p / (pairs - 1)) * 2 - 1;
+          const zAnchor = -zFrac * 0.46;
+
+          for (const side of [-1, 1]) {
+            const coxaPivot = new THREE.Group();
+            coxaPivot.position.set(side * 0.22, 0, zAnchor);
+            legsContainer.add(coxaPivot);
+
+            const coxa = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.36, 8), exoMat);
+            coxa.rotation.z = -side * Math.PI / 2;
+            coxa.position.x = side * 0.18;
+            coxaPivot.add(coxa);
+
+            const femurPivot = new THREE.Group();
+            femurPivot.position.set(side * 0.36, 0, 0);
+            coxaPivot.add(femurPivot);
+
+            const femurLen = 1.25;
+            const femur = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.078, femurLen, 8), exoMat);
+            femur.rotation.z = -side * Math.PI / 2;
+            femur.position.x = side * femurLen * 0.5;
+            femur.castShadow = true;
+            femurPivot.add(femur);
+
+            const tibiaPivot = new THREE.Group();
+            tibiaPivot.position.set(side * femurLen, 0, 0);
+            femurPivot.add(tibiaPivot);
+
+            const tibiaLen = 1.45;
+            const tibia = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.06, tibiaLen, 8), exoMat);
+            tibia.rotation.z = -side * Math.PI / 2;
+            tibia.position.x = side * tibiaLen * 0.5;
+            tibia.castShadow = true;
+            tibiaPivot.add(tibia);
+
+            const tarsusPivot = new THREE.Group();
+            tarsusPivot.position.set(side * tibiaLen, 0, 0);
+            tibiaPivot.add(tarsusPivot);
+
+            const claw = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.42, 6), exoMat);
+            claw.rotation.z = -side * (Math.PI * 0.78);
+            claw.position.set(side * 0.14, -0.16, 0);
+            tarsusPivot.add(claw);
+
+            const gaitGroup = (p + (side > 0 ? 1 : 0)) % 2;
+            legs.push({
+              side, zAnchor, femurLen, tibiaLen,
+              coxaPivot, femurPivot, tibiaPivot, tarsusPivot,
+              phaseOffset: gaitGroup * Math.PI + p * 0.45,
+              footWorld: new THREE.Vector3(),
+              stepStart: new THREE.Vector3(),
+              stepTarget: new THREE.Vector3(),
+              stepProgress: 1.0,
+              stepping: false
+            });
+          }
+        }
+      }
+      buildLegs(legCount);
+
+      return { root, bodyGroup, proboscises, rebuildProboscises, legs, buildLegs, organUniforms };
+    }
+
+    function solveLegIK(leg, spiderPos, spiderYaw, legSpanScale, footPos) {
+      const dx = footPos.x - spiderPos.x;
+      const dy = footPos.y - spiderPos.y;
+      const dz = footPos.z - spiderPos.z;
+      const cosY = Math.cos(-spiderYaw), sinY = Math.sin(-spiderYaw);
+      const lx = dx * cosY - dz * sinY;
+      const lz = dx * sinY + dz * cosY;
+      const side = leg.side;
+      const relX = lx - side * 0.22 * legSpanScale;
+      const relZ = lz - leg.zAnchor * legSpanScale;
+      leg.coxaPivot.rotation.y = -side * Math.atan2(relZ, relX * side) * 0.65;
+
+      const reachXZ = Math.max(0.15, Math.hypot(relX, relZ) - 0.36 * legSpanScale);
+      const L1 = leg.femurLen * legSpanScale, L2 = leg.tibiaLen * legSpanScale;
+      const dist = THREE.MathUtils.clamp(Math.hypot(reachXZ, dy), 0.15, (L1 + L2) * 0.992);
+      const kneeAngle = Math.acos(THREE.MathUtils.clamp((L1 * L1 + L2 * L2 - dist * dist) / (2 * L1 * L2), -1, 1));
+      const femurOffset = Math.acos(THREE.MathUtils.clamp((L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist), -1, 1));
+      const targetElev = Math.atan2(dy, reachXZ);
+
+      leg.femurPivot.rotation.z = side * (targetElev + femurOffset * 0.85 - 0.22);
+      leg.tibiaPivot.rotation.z = side * -(Math.PI - kneeAngle);
+      leg.tarsusPivot.rotation.z = side * -0.35;
+    }
+
+    // =========================================================================
+    // 5. PREY CATALOG ACROSS ALL STAGES UP TO BLACK HOLE SINGULARITY
+    // =========================================================================
+    const PREY_TYPES = [
+      { id: 'anemone', stage: 'abyss', color: 0x24f0cf, xp: 18, scale: 1.0, speed: 0 },
+      { id: 'jelly', stage: 'abyss', color: 0x48b8ff, xp: 28, scale: 1.15, speed: 1.8 },
+      { id: 'crab', stage: 'beach', color: 0xff595e, xp: 40, scale: 1.1, speed: 2.6 },
+      { id: 'turtle', stage: 'beach', color: 0x52b788, xp: 52, scale: 1.25, speed: 2.0 },
+      { id: 'car', stage: 'city', color: 0x3a86ff, xp: 85, scale: 1.55, speed: 4.5 },
+      { id: 'bus', stage: 'city', color: 0xffbe0b, xp: 125, scale: 1.95, speed: 3.4 },
+      { id: 'drone', stage: 'skyscraper', color: 0x00f5d4, xp: 160, scale: 1.7, speed: 5.2 },
+      { id: 'heli', stage: 'skyscraper', color: 0xfb5607, xp: 230, scale: 2.2, speed: 4.4 },
+      { id: 'border_convoy', stage: 'country', color: 0x34d399, xp: 340, scale: 2.2, speed: 4.8 },
+      { id: 'rail_express', stage: 'country', color: 0x60a5fa, xp: 460, scale: 2.5, speed: 5.8 },
+      { id: 'tectonic_rig', stage: 'continent', color: 0xf59e0b, xp: 650, scale: 2.7, speed: 3.5 },
+      { id: 'continental_ark', stage: 'continent', color: 0xf472b6, xp: 880, scale: 3.1, speed: 4.2 },
+      { id: 'orbital_station', stage: 'earth', color: 0x38bdf8, xp: 1300, scale: 2.9, speed: 5.0 },
+      { id: 'dyson_swarm_node', stage: 'galaxy', color: 0xc084fc, xp: 2200, scale: 3.2, speed: 5.5 },
+      { id: 'star_cluster_core', stage: 'multigalaxy', color: 0xfde047, xp: 3800, scale: 3.6, speed: 4.8 },
+      { id: 'brane_anchor', stage: 'civ9', color: 0xf472b6, xp: 6200, scale: 3.8, speed: 5.2 },
+      { id: 'hyper_tesseract', stage: 'civ10', color: 0x2dd4bf, xp: 9500, scale: 4.0, speed: 5.6 },
+      { id: 'omega_singularity', stage: 'civ11', color: 0xfb7185, xp: 15000, scale: 4.4, speed: 6.0 },
+      { id: 'hawking_remnant', stage: 'blackhole', color: 0xffaa3b, xp: 25000, scale: 3.8, speed: 6.5 }
+    ];
+
+    const preyList = [];
+    const PREY_POOL_SIZE = 72;
+
+    function buildPreyMesh(typeDef) {
+      const g = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({
+        color: typeDef.color,
+        emissive: typeDef.color,
+        emissiveIntensity: 0.34,
+        roughness: 0.35,
+        metalness: 0.25
+      });
+      if (typeDef.stage === 'civ9' || typeDef.stage === 'civ10' || typeDef.stage === 'civ11' || typeDef.stage === 'blackhole') {
+        const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.85, 1), mat);
+        core.position.y = 1.0;
+        g.add(core);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.08, 10, 28), mat);
+        ring.position.y = 1.0;
+        ring.rotation.x = Math.PI * 0.35;
+        g.add(ring);
+      } else if (typeDef.stage === 'city' || typeDef.stage === 'country') {
+        const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.72, 1.9), mat);
+        body.position.y = 0.5;
+        g.add(body);
+      } else {
+        const dome = new THREE.Mesh(new THREE.DodecahedronGeometry(0.7, 1), mat);
+        dome.position.y = 0.55;
+        g.add(dome);
+      }
+      return g;
+    }
+
+    function respawnPrey(p, anchorX, anchorZ, stageId) {
+      const pool = PREY_TYPES.filter((t) => t.stage === stageId);
+      const fallback = pool.length > 0 ? pool : PREY_TYPES;
+      const chosen = fallback[Math.floor(Math.random() * fallback.length)];
+
+      scene.remove(p.group);
+      const newGroup = buildPreyMesh(chosen);
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 5 + Math.random() * 44;
+      const px = anchorX + Math.cos(ang) * dist;
+      const pz = anchorZ + Math.sin(ang) * dist;
+      const py = getTerrainHeight(px, pz, stageId) + (['skyscraper', 'earth', 'galaxy', 'multigalaxy', 'civ9', 'civ10', 'civ11', 'blackhole'].includes(chosen.stage) ? 1.4 : 0);
+
+      newGroup.position.set(px, py, pz);
+      newGroup.scale.setScalar(chosen.scale);
+      scene.add(newGroup);
+
+      p.typeDef = chosen;
+      p.group = newGroup;
+      p.pos.set(px, py, pz);
+      p.yaw = Math.random() * Math.PI * 2;
+      p.hp = chosen.xp * 1.15;
+      p.maxHp = p.hp;
+    }
+
+    for (let i = 0; i < PREY_POOL_SIZE; i++) {
+      const p = { typeDef: PREY_TYPES[0], group: new THREE.Group(), pos: new THREE.Vector3(), yaw: 0, hp: 20, maxHp: 20 };
+      respawnPrey(p, 0, 0, 'abyss');
+      preyList.push(p);
+    }
+
+    // =========================================================================
+    // 6. GAME STATE, BLACK HOLE COLLAPSE SEQUENCE & MAIN LOOP
+    // =========================================================================
+    const spiderModel = createMultiProboscisSpider(8, 2);
+    spiderModel.root.visible = false;
+    scene.add(spiderModel.root);
+
+    const state = {
+      name: 'Pycnogon-XI',
+      alive: false,
+      simSpeed: 1,
+      autoPilot: true,
+      collapsed: false,
+      collapseAnim: 0, // 0..1
+      observeSingularity: false,
+      pos: new THREE.Vector3(0, 1.5, 0),
+      vel: new THREE.Vector3(),
+      yaw: 0,
+      xp: 0,
+      totalXp: 0,
+      nextLevelXp: 60,
+      level: 1,
+      proboscisCount: 2,
+      legCount: 8,
+      spanScale: 1.0,
+      eatenCount: 0,
+      distanceMeters: 0,
+      combo: 1.0,
+      comboTimer: 0,
+      probLoad: 0,
+      stepClock: 0,
+      siphonSoundTimer: 0
+    };
+
+    function resetFootprints() {
+      for (const leg of spiderModel.legs) {
+        const splayAngle = leg.side * (Math.PI * 0.46) - leg.zAnchor * 0.55;
+        const reach = 1.72 * state.spanScale;
+        const fx = state.pos.x + Math.cos(splayAngle) * reach * leg.side;
+        const fz = state.pos.z + Math.sin(splayAngle) * reach;
+        leg.footWorld.set(fx, getTerrainHeight(fx, fz, currentStageId), fz);
+        leg.stepStart.copy(leg.footWorld);
+        leg.stepTarget.copy(leg.footWorld);
+        leg.stepProgress = 1.0;
+        leg.stepping = false;
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg, ms = 2400) {
+      const el = document.getElementById('status-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('visible'), ms);
+    }
+
+    function triggerBlackHoleCollapse() {
+      if (state.collapsed) return;
+      state.collapsed = true;
+      state.collapseAnim = 0.01;
+      state.distanceMeters = Math.max(state.distanceMeters, BLACKHOLE_THRESHOLD);
+      currentStageId = 'blackhole';
+
+      blackHoleGroup.visible = true;
+      blackHoleGroup.position.set(state.pos.x, state.pos.y + 2.5, state.pos.z - 8);
+      rebuildStageEnvironment(INVASION_STAGES[INVASION_STAGES.length - 1], state.pos.x, state.pos.z);
+      triggerEvolutionExplosion(state.pos, state.spanScale * 1.9, 0xfb7185);
+      audio.playBlackHoleCollapse();
+      showToast('11TH CIVILIZATION COLLAPSING INTO BLACK HOLE!', 3600);
+      document.getElementById('hud-zone-badge').classList.add('singularity');
+
+      setTimeout(() => {
+        if (state.collapsed && !state.observeSingularity) {
+          document.getElementById('collapse-summary').textContent =
+            `${state.name} reached Lv.${state.level} (${Math.floor(state.distanceMeters).toLocaleString()} m, ${state.proboscisCount} proboscises, ${state.eatenCount.toLocaleString()} prey) as the 11th Civilization collapsed into a black hole singularity.`;
+          document.getElementById('collapse-banner').classList.add('active');
+        }
+      }, 1750);
+    }
+
+    function performLevelUp(bonusReason = '') {
+      state.level += 1;
+      state.xp = Math.max(0, state.xp - state.nextLevelXp);
+      state.nextLevelXp = Math.round(state.nextLevelXp * 1.26 + 40);
+      state.proboscisCount = Math.min(18, state.proboscisCount + 1);
+      spiderModel.rebuildProboscises(state.proboscisCount);
+
+      if (state.level % 2 === 0 && state.legCount < 18) {
+        state.legCount += 2;
+        spiderModel.buildLegs(state.legCount);
+        resetFootprints();
+      }
+
+      state.spanScale = Math.min(3.6, state.spanScale * 1.075);
+      triggerEvolutionExplosion(state.pos, state.spanScale, 0x58ff9c);
+      showToast(
+        `EVOLVED LV.${state.level}! ${state.proboscisCount} PROBOSCISES${bonusReason ? ' • ' + bonusReason : ''}`,
+        2600
+      );
+    }
+
+    function addXP(amount) {
+      if (!state.alive || amount <= 0) return;
+      const gained = amount * state.combo;
+      state.xp += gained;
+      state.totalXp += gained;
+      state.combo = Math.min(5.0, state.combo + 0.05);
+      state.comboTimer = 3.5;
+      while (state.xp >= state.nextLevelXp) {
+        performLevelUp();
+      }
+    }
+
+    const keys = Object.create(null);
+    let mouseDownLeft = false;
+
+    function updateMultiProboscisSiphon(dt, time) {
+      const wantSiphon = state.autoPilot || mouseDownLeft || keys['f'];
+      const reach = (7.4 + state.proboscisCount * 0.5) * state.spanScale;
+
+      const candidates = preyList
+        .filter((p) => p.hp > 0)
+        .map((p) => ({ prey: p, dist: p.pos.distanceTo(state.pos) }))
+        .filter((item) => item.dist <= reach)
+        .sort((a, b) => a.dist - b.dist);
+
+      let activeLatches = 0;
+
+      for (let i = 0; i < spiderModel.proboscises.length; i++) {
+        const prob = spiderModel.proboscises[i];
+        const cand = wantSiphon && candidates.length > 0 ? candidates[i % candidates.length].prey : null;
+
+        if (cand) {
+          activeLatches++;
+          const drainPerSec = (36 + state.level * 12 + state.distanceMeters * 0.004) * state.simSpeed;
+          const drained = Math.min(cand.hp, drainPerSec * dt);
+          cand.hp -= drained;
+
+          const ratio = Math.max(0.2, cand.hp / cand.maxHp);
+          cand.group.scale.setScalar(cand.typeDef.scale * ratio);
+
+          const tipWorld = prob.pivot.localToWorld(new THREE.Vector3(0, 0, 0.45));
+          const targetPt = cand.pos.clone().add(new THREE.Vector3(0, 0.6 * cand.typeDef.scale, 0));
+          const dir = targetPt.clone().sub(tipWorld);
+          const dist = Math.max(0.1, dir.length());
+
+          prob.beam.visible = true;
+          prob.beamMat.opacity = 0.74 + 0.22 * Math.sin(time * 24 + i);
+          prob.beam.scale.set(1.2, 1.2, dist / Math.max(0.1, state.spanScale));
+
+          const qWorld = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir.normalize());
+          const qParentInv = new THREE.Quaternion();
+          prob.pivot.getWorldQuaternion(qParentInv);
+          qParentInv.invert();
+          prob.beam.quaternion.copy(qParentInv.multiply(qWorld));
+
+          if (cand.hp <= 0.1) {
+            state.eatenCount += 1;
+            addXP(cand.typeDef.xp * 1.4);
+            respawnPrey(cand, state.pos.x, state.pos.z, currentStageId);
+          } else {
+            addXP((drained / Math.max(1, cand.maxHp)) * cand.typeDef.xp * 0.45);
+          }
+        } else {
+          prob.beam.visible = false;
+          prob.beamMat.opacity = 0;
+        }
+      }
+
+      state.probLoad = THREE.MathUtils.lerp(
+        state.probLoad,
+        Math.min(1, activeLatches / Math.max(1, state.proboscisCount)),
+        0.2
+      );
+
+      state.siphonSoundTimer -= dt * state.simSpeed;
+      if (activeLatches > 0 && state.siphonSoundTimer <= 0) {
+        state.siphonSoundTimer = 0.22;
+        audio.playSiphonPop(0.9 + Math.min(1.2, activeLatches * 0.12));
+      }
+
+      spiderModel.organUniforms.uTime.value = time;
+      spiderModel.organUniforms.uPulse.value = activeLatches > 0 ? 0.85 : 0.25;
+    }
+
+    function updateSpiderAndLegs(moveVec, dt) {
+      const speed = (8.0 + state.spanScale * 1.5) * state.simSpeed;
+      if (moveVec.lengthSq() > 0.001) {
+        const dir = moveVec.clone().normalize();
+        state.vel.x = THREE.MathUtils.lerp(state.vel.x, dir.x * speed, 0.2);
+        state.vel.z = THREE.MathUtils.lerp(state.vel.z, dir.z * speed, 0.2);
+        const targetYaw = Math.atan2(dir.x, dir.z);
+        let diff = targetYaw - state.yaw;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        state.yaw += diff * 0.16;
+      } else {
+        state.vel.x *= 0.82;
+        state.vel.z *= 0.82;
+      }
+
+      state.vel.y -= 16.0 * dt * state.simSpeed;
+      const prevX = state.pos.x, prevZ = state.pos.z;
+      state.pos.addScaledVector(state.vel, dt);
+
+      const movedDist = Math.hypot(state.pos.x - prevX, state.pos.z - prevZ);
+      const distRate = 3.6 + Math.pow(Math.max(1, state.level), 1.4) * 1.65;
+      state.distanceMeters += movedDist * distRate;
+
+      if (!state.collapsed && state.distanceMeters >= BLACKHOLE_THRESHOLD) {
+        triggerBlackHoleCollapse();
+      } else if (!state.collapsed) {
+        const stage = getStageForDistance(state.distanceMeters, false);
+        if (stage.id !== currentStageId) {
+          currentStageId = stage.id;
+          rebuildStageEnvironment(stage, state.pos.x, state.pos.z);
+          triggerEvolutionExplosion(state.pos, state.spanScale * 1.35, 0x38f8ff);
+          showToast(`INVADING: ${stage.label} (${stage.civ})!`, 3200);
+          for (const p of preyList) respawnPrey(p, state.pos.x, state.pos.z, currentStageId);
+        }
+      }
+
+      const groundY = getTerrainHeight(state.pos.x, state.pos.z, currentStageId);
+      const hoverY = groundY + 1.35 * state.spanScale;
+      if (state.pos.y <= hoverY && state.vel.y <= 0) {
+        state.pos.y = hoverY;
+        state.vel.y = 0;
+      }
+
+      spiderModel.root.position.copy(state.pos);
+      spiderModel.root.rotation.y = state.yaw;
+      spiderModel.root.scale.setScalar(state.spanScale);
+
+      const moveSpeedNow = Math.hypot(state.vel.x, state.vel.z);
+      state.stepClock += dt * (2.6 + moveSpeedNow * 1.1);
+
+      const cosYaw = Math.cos(state.yaw), sinYaw = Math.sin(state.yaw);
+      const fwdX = sinYaw, fwdZ = cosYaw, rightX = cosYaw, rightZ = -sinYaw;
+
+      for (const leg of spiderModel.legs) {
+        const idealReach = 1.72 * state.spanScale;
+        const splayAngle = leg.side * (Math.PI * 0.46) - leg.zAnchor * 0.55;
+        const localLat = Math.cos(splayAngle) * idealReach * leg.side;
+        const localFwd = Math.sin(splayAngle) * idealReach;
+        const swingAmp = 0.56 * state.spanScale * Math.min(1.4, 0.25 + (moveSpeedNow / Math.max(1, state.simSpeed)) * 0.24);
+        const strideFwd = Math.cos(state.stepClock + leg.phaseOffset) * swingAmp;
+        const strideLat = Math.sin(state.stepClock + leg.phaseOffset) * 0.14 * state.spanScale;
+
+        const idealX = state.pos.x + rightX * (localLat + strideLat) + fwdX * (localFwd + strideFwd) + state.vel.x * 0.12;
+        const idealZ = state.pos.z + rightZ * (localLat + strideLat) + fwdZ * (localFwd + strideFwd) + state.vel.z * 0.12;
+        const idealY = getTerrainHeight(idealX, idealZ, currentStageId);
+
+        const distFromIdeal = Math.hypot(leg.footWorld.x - idealX, leg.footWorld.z - idealZ);
+        const gaitWave = Math.sin(state.stepClock + leg.phaseOffset);
+
+        if (!leg.stepping && (distFromIdeal > 1.15 * state.spanScale || (moveSpeedNow > 0.5 && gaitWave > 0.72))) {
+          leg.stepping = true;
+          leg.stepProgress = 0;
+          leg.stepStart.copy(leg.footWorld);
+          leg.stepTarget.set(idealX, idealY, idealZ);
+        }
+
+        if (leg.stepping) {
+          leg.stepProgress += dt * (4.8 + moveSpeedNow * 0.3);
+          const t = Math.min(1, leg.stepProgress);
+          const ease = t * t * (3 - 2 * t);
+          const lift = Math.sin(t * Math.PI) * 0.55 * state.spanScale;
+          leg.footWorld.lerpVectors(leg.stepStart, leg.stepTarget, ease);
+          leg.footWorld.y = THREE.MathUtils.lerp(leg.stepStart.y, leg.stepTarget.y, ease) + lift;
+          if (t >= 1) {
+            leg.stepping = false;
+            leg.footWorld.y = getTerrainHeight(leg.footWorld.x, leg.footWorld.z, currentStageId);
+          }
+        } else {
+          leg.footWorld.y = getTerrainHeight(leg.footWorld.x, leg.footWorld.z, currentStageId);
+        }
+
+        solveLegIK(leg, state.pos, state.yaw, state.spanScale, leg.footWorld);
+      }
+    }
+
+    function setSimSpeed(spd) {
+      state.simSpeed = spd;
+      document.querySelectorAll('.speed-btn').forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.speed) === spd);
+      });
+      showToast(`SIMULATION SPEED: ${spd}x`, 1400);
+    }
+
+    document.querySelectorAll('.speed-btn').forEach((btn) => {
+      btn.addEventListener('click', () => { audio.init(); setSimSpeed(Number(btn.dataset.speed)); });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea') return;
+      const k = e.key.toLowerCase();
+      keys[k] = true;
+      if (!state.alive) return;
+      if (k === '1') setSimSpeed(1);
+      else if (k === '3') setSimSpeed(3);
+      else if (k === '5') setSimSpeed(5);
+      else if (k === '0') setSimSpeed(10);
+      else if (k === 't') {
+        state.autoPilot = !state.autoPilot;
+        document.getElementById('btn-auto-toggle').classList.toggle('active', state.autoPilot);
+        document.getElementById('btn-auto-toggle').textContent = state.autoPilot ? 'AUTO: ON [T]' : 'AUTO: OFF [T]';
+      } else if (k === 'e') {
+        performLevelUp('SURGE');
+      } else if (k === 'b') {
+        triggerBlackHoleCollapse();
+      } else if (e.code === 'Space') {
+        e.preventDefault();
+        state.vel.y = 8.5 * Math.sqrt(state.simSpeed);
+      }
+    });
+
+    window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+    renderer.domElement.addEventListener('mousedown', (e) => { if (e.button === 0) { mouseDownLeft = true; audio.init(); } });
+    window.addEventListener('mouseup', (e) => { if (e.button === 0) mouseDownLeft = false; });
+
+    document.getElementById('btn-auto-toggle').addEventListener('click', () => {
+      state.autoPilot = !state.autoPilot;
+      const btn = document.getElementById('btn-auto-toggle');
+      btn.classList.toggle('active', state.autoPilot);
+      btn.textContent = state.autoPilot ? 'AUTO: ON [T]' : 'AUTO: OFF [T]';
+    });
+
+    document.getElementById('btn-trigger-evo').addEventListener('click', () => {
+      audio.init();
+      performLevelUp('SURGE');
+    });
+
+    document.getElementById('btn-collapse-now').addEventListener('click', () => {
+      audio.init();
+      triggerBlackHoleCollapse();
+    });
+
+    document.getElementById('btn-stay-singularity').addEventListener('click', () => {
+      state.observeSingularity = true;
+      document.getElementById('collapse-banner').classList.remove('active');
+      showToast('OBSERVING BLACK HOLE SINGULARITY', 2400);
+    });
+
+    function startNewInvasionRun() {
+      audio.init();
+      const inp = document.getElementById('player-name-input').value.trim();
+      state.name = inp || 'Pycnogon-XI';
+      state.alive = true;
+      state.collapsed = false;
+      state.collapseAnim = 0;
+      state.observeSingularity = false;
+      state.xp = 0;
+      state.totalXp = 0;
+      state.nextLevelXp = 60;
+      state.level = 1;
+      state.proboscisCount = 2;
+      state.legCount = 8;
+      state.spanScale = 1.0;
+      state.eatenCount = 0;
+      state.distanceMeters = 0;
+      state.combo = 1.0;
+      state.pos.set(0, getTerrainHeight(0, 0, 'abyss') + 1.2, 0);
+      state.vel.set(0, 0, 0);
+      state.yaw = 0;
+
+      currentStageId = 'abyss';
+      blackHoleGroup.visible = false;
+      document.getElementById('hud-zone-badge').classList.remove('singularity');
+      document.getElementById('collapse-vignette').style.opacity = '0';
+      document.getElementById('collapse-banner').classList.remove('active');
+
+      rebuildStageEnvironment(INVASION_STAGES[0], 0, 0);
+      spiderModel.buildLegs(8);
+      spiderModel.rebuildProboscises(2);
+      spiderModel.root.visible = true;
+      resetFootprints();
+      for (const p of preyList) respawnPrey(p, 0, 0, 'abyss');
+
+      document.getElementById('start-screen').style.display = 'none';
+      document.getElementById('hud').classList.add('active');
+      showToast('3D INVASION LAUNCHED — 11TH CIV TO BLACK HOLE!', 2800);
+    }
+
+    document.getElementById('dive-btn').addEventListener('click', startNewInvasionRun);
+    document.getElementById('btn-rebirth-run').addEventListener('click', startNewInvasionRun);
+
+    function updateHUD() {
+      if (!state.alive) return;
+      const distInt = Math.floor(state.distanceMeters);
+      const stage = getStageForDistance(state.distanceMeters, state.collapsed);
+      const collapsePct = state.collapsed
+        ? 100
+        : Math.min(100, Math.round((state.distanceMeters / BLACKHOLE_THRESHOLD) * 100));
+
+      document.getElementById('hud-level').textContent = `Lv. ${state.level}`;
+      document.getElementById('hud-dist').textContent = `${distInt.toLocaleString()} m`;
+      document.getElementById('hud-probs').textContent = `${state.proboscisCount} Tubes`;
+      document.getElementById('hud-legs-span').textContent = `${state.legCount} Legs • ${(2.8 * state.spanScale).toFixed(1)} m`;
+      document.getElementById('hud-civ').textContent = stage.civ;
+      document.getElementById('hud-zone-badge').textContent = stage.label;
+      document.getElementById('hud-total-xp').textContent = `${Math.floor(state.totalXp).toLocaleString()} XP`;
+      document.getElementById('hud-xp-text').textContent = `${Math.floor(state.xp).toLocaleString()} / ${state.nextLevelXp.toLocaleString()} XP`;
+      document.getElementById('hud-eaten').textContent = `${state.eatenCount.toLocaleString()}`;
+      document.getElementById('hud-prob-load').textContent = `${Math.round(state.probLoad * 100)}%`;
+      document.getElementById('hud-collapse-pct').textContent = `${collapsePct}%`;
+
+      document.getElementById('xp-bar').style.width = `${Math.min(100, Math.round((state.xp / Math.max(1, state.nextLevelXp)) * 100))}%`;
+      document.getElementById('prob-bar').style.width = `${Math.round(state.probLoad * 100)}%`;
+      document.getElementById('hp-bar').style.width = `${collapsePct}%`;
+
+      const miles = [
+        ['mile-abyss', 0, 500],
+        ['mile-beach', 500, 1500],
+        ['mile-city', 1500, 2800],
+        ['mile-sky', 2800, 5000],
+        ['mile-country', 5000, 10000],
+        ['mile-continent', 10000, 25000],
+        ['mile-earth', 25000, 75000],
+        ['mile-galaxy', 75000, 250000],
+        ['mile-multigalaxy', 250000, 600000],
+        ['mile-civ9', 600000, 1500000],
+        ['mile-civ10', 1500000, 5000000],
+        ['mile-civ11', 5000000, 8000000],
+        ['mile-blackhole', 8000000, Infinity]
+      ];
+      for (const [id, minD, maxD] of miles) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        el.classList.toggle('reached', distInt >= minD);
+        el.classList.toggle('current', distInt >= minD && distInt < maxD);
+      }
+    }
+
+    rebuildStageEnvironment(INVASION_STAGES[0], 0, 0);
+
+    const clock = new THREE.Clock();
+    let frame = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const rawDt = Math.min(clock.getDelta(), 0.05);
+      const dt = rawDt * state.simSpeed;
+      const elapsed = clock.getElapsedTime();
+
+      diskUniforms.uTime.value = elapsed;
+
+      if (state.alive) {
+        state.comboTimer = Math.max(0, state.comboTimer - dt);
+        if (state.comboTimer <= 0) state.combo = 1.0;
+
+        if (state.collapsed) {
+          state.collapseAnim = Math.min(1, state.collapseAnim + rawDt * 0.75);
+          diskUniforms.uCollapse.value = state.collapseAnim;
+          document.getElementById('collapse-vignette').style.opacity = String(0.45 + state.collapseAnim * 0.55);
+
+          blackHoleGroup.position.lerp(
+            new THREE.Vector3(state.pos.x, state.pos.y + 2.2, state.pos.z - 5.5),
+            0.08
+          );
+          accretionDisk.rotation.z += rawDt * 1.4;
+          photonRing.rotation.x = Math.sin(elapsed * 1.8) * 0.5;
+          photonRing.rotation.y += rawDt * 1.9;
+
+          // Pull surroundings and prey inward toward the black hole
+          for (let i = 0; i < envGroup.children.length; i++) {
+            const ch = envGroup.children[i];
+            ch.position.lerp(blackHoleGroup.position, Math.min(0.18, rawDt * 0.65));
+            ch.scale.multiplyScalar(Math.max(0.82, 1 - rawDt * 0.55));
+          }
+        }
+
+        for (const p of preyList) {
+          if (p.typeDef.speed > 0 && p.hp > 0) {
+            p.yaw += Math.sin(elapsed * 1.3 + p.pos.x) * 0.4 * dt;
+            p.pos.x += Math.sin(p.yaw) * p.typeDef.speed * dt;
+            p.pos.z += Math.cos(p.yaw) * p.typeDef.speed * dt;
+            if (state.collapsed) {
+              p.pos.lerp(blackHoleGroup.position, Math.min(0.2, rawDt * 0.8));
+            } else {
+              const baseY = getTerrainHeight(p.pos.x, p.pos.z, currentStageId);
+              const hoverOffset = ['skyscraper', 'earth', 'galaxy', 'multigalaxy', 'civ9', 'civ10', 'civ11', 'blackhole'].includes(p.typeDef.stage)
+                ? 1.5 + Math.sin(elapsed * 3 + p.pos.z) * 0.35
+                : 0;
+              p.pos.y = baseY + hoverOffset;
+            }
+            p.group.position.copy(p.pos);
+            p.group.rotation.y = p.yaw;
+          }
+          if (p.pos.distanceTo(state.pos) > 58) {
+            respawnPrey(p, state.pos.x, state.pos.z, currentStageId);
+          }
+        }
+
+        const moveVec = new THREE.Vector3();
+        if (state.autoPilot) {
+          let bestPrey = null, bestD = 9999;
+          for (const p of preyList) {
+            if (p.hp <= 0) continue;
+            const d = p.pos.distanceTo(state.pos);
+            if (d < bestD) { bestD = d; bestPrey = p; }
+          }
+          if (bestPrey) {
+            const toP = bestPrey.pos.clone().sub(state.pos).setY(0);
+            if (toP.length() > 1.2) moveVec.copy(toP.normalize());
+          } else {
+            moveVec.set(Math.sin(elapsed * 0.5), 0, Math.cos(elapsed * 0.5));
+          }
+        } else {
+          const camFwd = new THREE.Vector3();
+          camera.getWorldDirection(camFwd);
+          camFwd.y = 0;
+          if (camFwd.lengthSq() > 0.0001) camFwd.normalize();
+          const camRight = new THREE.Vector3().crossVectors(camFwd, new THREE.Vector3(0, 1, 0)).normalize();
+          if (keys['w'] || keys['arrowup']) moveVec.add(camFwd);
+          if (keys['s'] || keys['arrowdown']) moveVec.sub(camFwd);
+          if (keys['d'] || keys['arrowright']) moveVec.add(camRight);
+          if (keys['a'] || keys['arrowleft']) moveVec.sub(camRight);
+        }
+
+        updateSpiderAndLegs(moveVec, rawDt);
+        updateMultiProboscisSiphon(rawDt, elapsed);
+
+        heroGlow.position.set(state.pos.x, state.pos.y + 1.8 * state.spanScale, state.pos.z);
+        rimLight.position.set(state.pos.x - 10, state.pos.y + 9, state.pos.z - 10);
+
+        const prevTarget = controls.target.clone();
+        const desiredTarget = state.pos.clone().add(new THREE.Vector3(0, 1.3 * state.spanScale, 0));
+        controls.target.lerp(desiredTarget, 0.15);
+        camera.position.add(controls.target.clone().sub(prevTarget));
+
+        if (cameraShake > 0.005) {
+          camera.position.x += (Math.random() - 0.5) * cameraShake;
+          camera.position.y += (Math.random() - 0.5) * cameraShake * 0.7;
+          cameraShake *= Math.pow(0.08, rawDt);
+        }
+
+        dirLight.position.set(state.pos.x + 35, state.pos.y + 68, state.pos.z + 28);
+        dirLight.target.position.copy(state.pos);
+        dirLight.target.updateMatrixWorld();
+      } else {
+        const ang = elapsed * 0.16;
+        camera.position.set(Math.cos(ang) * 22, 12, Math.sin(ang) * 22);
+        controls.target.set(0, 1.5, 0);
+      }
+
+      if (shockwaveLife > 0) {
+        shockwaveLife -= rawDt;
+        const p = 1 - Math.max(0, shockwaveLife / shockwaveMaxLife);
+        shockwaveMesh.scale.setScalar((0.6 + p * 16) * state.spanScale);
+        shockwaveMat.opacity = (1 - p) * 0.92;
+      } else {
+        shockwaveMat.opacity = 0;
+      }
+
+      let burstDirty = false;
+      for (let i = 0; i < BURST_COUNT; i++) {
+        const b = bursts[i];
+        if (!b.active) continue;
+        burstDirty = true;
+        b.age += rawDt;
+        if (b.age >= b.maxAge) {
+          b.active = false;
+          dummy.position.set(0, -500, 0);
+          dummy.scale.setScalar(0.0001);
+          dummy.updateMatrix();
+          burstInst.setMatrixAt(i, dummy.matrix);
+        } else {
+          b.vel.y -= 12 * rawDt;
+          b.pos.addScaledVector(b.vel, rawDt);
+          const life = 1 - b.age / b.maxAge;
+          dummy.position.copy(b.pos);
+          dummy.rotation.set(b.age * 5, b.age * 4, 0);
+          dummy.scale.setScalar(Math.max(0.01, b.scale * life));
+          dummy.updateMatrix();
+          burstInst.setMatrixAt(i, dummy.matrix);
+        }
+      }
+      if (burstDirty) burstInst.instanceMatrix.needsUpdate = true;
+
+      if (frame % 3 === 0 && state.alive) updateHUD();
+      controls.update();
+      renderer.render(scene, camera);
+      frame++;
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
+  </script>
+</body>
+</html>
